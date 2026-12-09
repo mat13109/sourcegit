@@ -47,6 +47,12 @@ namespace SourceGit.ViewModels
             set;
         } = 250;
 
+        public double VerticalTabBarWidth
+        {
+            get;
+            set;
+        } = 200;
+
         public bool IsSidebarCollapsedInLocalChanges
         {
             get => _isSidebarCollapsedInLocalChanges;

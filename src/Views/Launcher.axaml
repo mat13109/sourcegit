@@ -129,7 +129,22 @@
       </Button>
 
       <!-- Pages Tabs -->
-      <v:LauncherTabBar Grid.Column="3" Height="30" Margin="0,0,16,0" VerticalAlignment="Bottom"/>
+      <v:LauncherTabBar Grid.Column="3"
+                        Height="30"
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Bottom"
+                        IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!UseVerticalTabs}"/>
+
+      <!-- Window Title (Vertical Tabs Mode) -->
+      <TextBlock Grid.Column="3"
+                 Margin="8,0,16,0"
+                 VerticalAlignment="Center"
+                 FontWeight="Bold"
+                 Foreground="{DynamicResource Brush.FG1}"
+                 Text="{Binding #ThisControl.Title}"
+                 TextTrimming="CharacterEllipsis"
+                 IsHitTestVisible="False"
+                 IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
 
       <!-- Update Available Button -->
       <Button Grid.Column="4"
@@ -150,13 +165,35 @@
     </Grid>
 
     <!-- Page -->
-    <ContentControl Grid.Row="1" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
-      <ContentControl.DataTemplates>
-        <DataTemplate DataType="vm:LauncherPage">
-          <v:LauncherPage/>
-        </DataTemplate>
-      </ContentControl.DataTemplates>
-    </ContentControl>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{Binding #ThisControl.VerticalTabBarWidth, Mode=TwoWay}"
+                          MinWidth="{Binding #ThisControl.VerticalTabBarMinWidth}"
+                          MaxWidth="400"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <v:LauncherVerticalTabBar Grid.Column="0"
+                                IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
+
+      <GridSplitter Grid.Column="1"
+                    Width="3" MinWidth="3" MaxWidth="3"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Background="{DynamicResource Brush.TitleBar}"
+                    BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource Brush.Border0}"
+                    Focusable="False"
+                    IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
+
+      <ContentControl Grid.Column="2" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="vm:LauncherPage">
+            <v:LauncherPage/>
+          </DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </Grid>
 
     <!-- Command Palette -->
     <Border Grid.Row="0" Grid.RowSpan="2"

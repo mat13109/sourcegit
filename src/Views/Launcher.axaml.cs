@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -21,6 +22,39 @@ namespace SourceGit.Views
             set => SetAndRaise(CaptionHeightProperty, ref _captionHeight, value);
         }
 
+        public static readonly DirectProperty<Launcher, double> VerticalTabBarMinWidthProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, double>(
+                nameof(VerticalTabBarMinWidth),
+                static o => o.VerticalTabBarMinWidth,
+                static (o, v) => o.VerticalTabBarMinWidth = v);
+
+        public double VerticalTabBarMinWidth
+        {
+            get => _verticalTabBarMinWidth;
+            set => SetAndRaise(VerticalTabBarMinWidthProperty, ref _verticalTabBarMinWidth, value);
+        }
+
+        public static readonly DirectProperty<Launcher, GridLength> VerticalTabBarWidthProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, GridLength>(
+                nameof(VerticalTabBarWidth),
+                static o => o.VerticalTabBarWidth,
+                static (o, v) => o.VerticalTabBarWidth = v);
+
+        public GridLength VerticalTabBarWidth
+        {
+            get => _verticalTabBarWidth;
+            set
+            {
+                if (SetAndRaise(VerticalTabBarWidthProperty, ref _verticalTabBarWidth, value) &&
+                    ViewModels.Preferences.Instance.UseVerticalTabs &&
+                    value.IsAbsolute &&
+                    value.Value >= 150)
+                {
+                    ViewModels.Preferences.Instance.Layout.VerticalTabBarWidth = value.Value;
+                }
+            }
+        }
+
         public bool HasRightCaptionButton
         {
             get
@@ -41,8 +75,10 @@ namespace SourceGit.Views
             else
                 CaptionHeight = new GridLength(38);
 
+            UpdateVerticalTabBarLayout();
             InitializeComponent();
             PositionChanged += OnPositionChanged;
+            ViewModels.Preferences.Instance.PropertyChanged += OnPreferencesPropertyChanged;
 
             var layout = ViewModels.Preferences.Instance.Layout;
             Width = layout.LauncherWidth;
@@ -343,10 +379,33 @@ namespace SourceGit.Views
         {
             base.OnClosed(e);
 
+            ViewModels.Preferences.Instance.PropertyChanged -= OnPreferencesPropertyChanged;
+
             if (!Design.IsDesignMode)
                 ViewModels.Preferences.Instance.Save();
 
             App.Quit(0);
+        }
+
+        private void OnPreferencesPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ViewModels.Preferences.UseVerticalTabs))
+                UpdateVerticalTabBarLayout();
+        }
+
+        private void UpdateVerticalTabBarLayout()
+        {
+            var pref = ViewModels.Preferences.Instance;
+            if (pref.UseVerticalTabs)
+            {
+                VerticalTabBarMinWidth = 150;
+                VerticalTabBarWidth = new GridLength(pref.Layout.VerticalTabBarWidth, GridUnitType.Pixel);
+            }
+            else
+            {
+                VerticalTabBarMinWidth = 0;
+                VerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
+            }
         }
 
         private void OnPositionChanged(object sender, PixelPointEventArgs e)
@@ -448,6 +507,8 @@ namespace SourceGit.Views
         }
 
         private GridLength _captionHeight = new(32);
+        private double _verticalTabBarMinWidth = 0;
+        private GridLength _verticalTabBarWidth = new(0, GridUnitType.Pixel);
         private WindowState _lastWindowState = WindowState.Normal;
     }
 }
