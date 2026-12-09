@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -9,8 +10,23 @@ namespace SourceGit.Views
 {
     public partial class LauncherVerticalTabBar : UserControl
     {
+        public static readonly DirectProperty<LauncherVerticalTabBar, PlacementMode> TabToolTipPlacementProperty =
+            AvaloniaProperty.RegisterDirect<LauncherVerticalTabBar, PlacementMode>(
+                nameof(TabToolTipPlacement),
+                static o => o.TabToolTipPlacement);
+
+        public PlacementMode TabToolTipPlacement
+        {
+            get => _tabToolTipPlacement;
+            set => SetAndRaise(TabToolTipPlacementProperty, ref _tabToolTipPlacement, value);
+        }
+
         public LauncherVerticalTabBar()
         {
+            _tabToolTipPlacement = ViewModels.Preferences.Instance.VerticalTabsOnRight
+                ? PlacementMode.Left
+                : PlacementMode.Right;
+
             InitializeComponent();
         }
 
@@ -243,6 +259,7 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private PlacementMode _tabToolTipPlacement = PlacementMode.Right;
         private PointerPressedEventArgs _pressedTabEvent = null;
         private bool _startDragTab = false;
         private readonly DataFormat<string> _dndMainTabFormat = DataFormat.CreateStringApplicationFormat("sourcegit-dnd-main-tab");

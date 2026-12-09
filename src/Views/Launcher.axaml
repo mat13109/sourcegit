@@ -168,16 +168,20 @@
     <!-- Page -->
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="{Binding #ThisControl.VerticalTabBarWidth, Mode=TwoWay}"
-                          MinWidth="{Binding #ThisControl.VerticalTabBarMinWidth}"
+        <ColumnDefinition Width="{Binding #ThisControl.LeftVerticalTabBarWidth, Mode=TwoWay}"
+                          MinWidth="{Binding #ThisControl.LeftVerticalTabBarMinWidth}"
                           MaxWidth="400"/>
         <ColumnDefinition Width="Auto"/>
         <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="{Binding #ThisControl.RightVerticalTabBarWidth, Mode=TwoWay}"
+                          MinWidth="{Binding #ThisControl.RightVerticalTabBarMinWidth}"
+                          MaxWidth="400"/>
       </Grid.ColumnDefinitions>
 
-      <ContentControl x:Name="VerticalTabBarHost"
+      <ContentControl x:Name="LeftVerticalTabBarHost"
                       Grid.Column="0"
-                      IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
+                      IsVisible="{Binding #ThisControl.IsLeftVerticalTabBarVisible}"/>
 
       <GridSplitter Grid.Column="1"
                     Width="3" MinWidth="3" MaxWidth="3"
@@ -186,7 +190,7 @@
                     BorderThickness="0,0,1,0"
                     BorderBrush="{DynamicResource Brush.Border0}"
                     Focusable="False"
-                    IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
+                    IsVisible="{Binding #ThisControl.IsLeftVerticalTabBarVisible}"/>
 
       <ContentControl Grid.Column="2" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
         <ContentControl.DataTemplates>
@@ -195,6 +199,19 @@
           </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>
+
+      <GridSplitter Grid.Column="3"
+                    Width="3" MinWidth="3" MaxWidth="3"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Background="{DynamicResource Brush.TitleBar}"
+                    BorderThickness="1,0,0,0"
+                    BorderBrush="{DynamicResource Brush.Border0}"
+                    Focusable="False"
+                    IsVisible="{Binding #ThisControl.IsRightVerticalTabBarVisible}"/>
+
+      <ContentControl x:Name="RightVerticalTabBarHost"
+                      Grid.Column="4"
+                      IsVisible="{Binding #ThisControl.IsRightVerticalTabBarVisible}"/>
     </Grid>
 
     <!-- Command Palette -->

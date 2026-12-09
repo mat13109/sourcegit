@@ -8,7 +8,8 @@
              xmlns:v="using:SourceGit.Views"
              mc:Ignorable="d" d:DesignWidth="200" d:DesignHeight="450"
              x:Class="SourceGit.Views.LauncherVerticalTabBar"
-             x:DataType="vm:Launcher">
+             x:DataType="vm:Launcher"
+             x:Name="ThisControl">
   <Grid RowDefinitions="*,Auto" Background="{DynamicResource Brush.TitleBar}">
     <ListBox Grid.Row="0"
              x:Name="LauncherTabsList"
@@ -58,7 +59,7 @@
                     ContextRequested="OnTabContextRequested"
                     DragDrop.AllowDrop="True"
                     DragDrop.Drop="DropTab"
-                    ToolTip.Placement="Right">
+                    ToolTip.Placement="{Binding #ThisControl.TabToolTipPlacement}">
               <ToolTip.Tip>
                 <Grid>
                   <TextBlock Text="{DynamicResource Text.Welcome}" IsVisible="{Binding !Node.IsRepository}"/>

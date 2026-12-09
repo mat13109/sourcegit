@@ -22,16 +22,50 @@ namespace SourceGit.Views
             set => SetAndRaise(CaptionHeightProperty, ref _captionHeight, value);
         }
 
-        public static readonly DirectProperty<Launcher, double> VerticalTabBarMinWidthProperty =
-            AvaloniaProperty.RegisterDirect<Launcher, double>(
-                nameof(VerticalTabBarMinWidth),
-                static o => o.VerticalTabBarMinWidth,
-                static (o, v) => o.VerticalTabBarMinWidth = v);
+        public static readonly DirectProperty<Launcher, bool> IsLeftVerticalTabBarVisibleProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, bool>(
+                nameof(IsLeftVerticalTabBarVisible),
+                static o => o.IsLeftVerticalTabBarVisible);
 
-        public double VerticalTabBarMinWidth
+        public bool IsLeftVerticalTabBarVisible
         {
-            get => _verticalTabBarMinWidth;
-            set => SetAndRaise(VerticalTabBarMinWidthProperty, ref _verticalTabBarMinWidth, value);
+            get => _isLeftVerticalTabBarVisible;
+            set => SetAndRaise(IsLeftVerticalTabBarVisibleProperty, ref _isLeftVerticalTabBarVisible, value);
+        }
+
+        public static readonly DirectProperty<Launcher, bool> IsRightVerticalTabBarVisibleProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, bool>(
+                nameof(IsRightVerticalTabBarVisible),
+                static o => o.IsRightVerticalTabBarVisible);
+
+        public bool IsRightVerticalTabBarVisible
+        {
+            get => _isRightVerticalTabBarVisible;
+            set => SetAndRaise(IsRightVerticalTabBarVisibleProperty, ref _isRightVerticalTabBarVisible, value);
+        }
+
+        public static readonly DirectProperty<Launcher, double> LeftVerticalTabBarMinWidthProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, double>(
+                nameof(LeftVerticalTabBarMinWidth),
+                static o => o.LeftVerticalTabBarMinWidth,
+                static (o, v) => o.LeftVerticalTabBarMinWidth = v);
+
+        public double LeftVerticalTabBarMinWidth
+        {
+            get => _leftVerticalTabBarMinWidth;
+            set => SetAndRaise(LeftVerticalTabBarMinWidthProperty, ref _leftVerticalTabBarMinWidth, value);
+        }
+
+        public static readonly DirectProperty<Launcher, double> RightVerticalTabBarMinWidthProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, double>(
+                nameof(RightVerticalTabBarMinWidth),
+                static o => o.RightVerticalTabBarMinWidth,
+                static (o, v) => o.RightVerticalTabBarMinWidth = v);
+
+        public double RightVerticalTabBarMinWidth
+        {
+            get => _rightVerticalTabBarMinWidth;
+            set => SetAndRaise(RightVerticalTabBarMinWidthProperty, ref _rightVerticalTabBarMinWidth, value);
         }
 
         public static readonly DirectProperty<Launcher, bool> ShowVerticalTabsWindowTitleProperty =
@@ -45,19 +79,40 @@ namespace SourceGit.Views
             set => SetAndRaise(ShowVerticalTabsWindowTitleProperty, ref _showVerticalTabsWindowTitle, value);
         }
 
-        public static readonly DirectProperty<Launcher, GridLength> VerticalTabBarWidthProperty =
+        public static readonly DirectProperty<Launcher, GridLength> LeftVerticalTabBarWidthProperty =
             AvaloniaProperty.RegisterDirect<Launcher, GridLength>(
-                nameof(VerticalTabBarWidth),
-                static o => o.VerticalTabBarWidth,
-                static (o, v) => o.VerticalTabBarWidth = v);
+                nameof(LeftVerticalTabBarWidth),
+                static o => o.LeftVerticalTabBarWidth,
+                static (o, v) => o.LeftVerticalTabBarWidth = v);
 
-        public GridLength VerticalTabBarWidth
+        public GridLength LeftVerticalTabBarWidth
         {
-            get => _verticalTabBarWidth;
+            get => _leftVerticalTabBarWidth;
             set
             {
-                if (SetAndRaise(VerticalTabBarWidthProperty, ref _verticalTabBarWidth, value) &&
-                    ViewModels.Preferences.Instance.UseVerticalTabs &&
+                if (SetAndRaise(LeftVerticalTabBarWidthProperty, ref _leftVerticalTabBarWidth, value) &&
+                    _isLeftVerticalTabBarVisible &&
+                    value.IsAbsolute &&
+                    value.Value >= VerticalTabBarMin)
+                {
+                    ViewModels.Preferences.Instance.Layout.VerticalTabBarWidth = Math.Clamp(value.Value, VerticalTabBarMin, VerticalTabBarMax);
+                }
+            }
+        }
+
+        public static readonly DirectProperty<Launcher, GridLength> RightVerticalTabBarWidthProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, GridLength>(
+                nameof(RightVerticalTabBarWidth),
+                static o => o.RightVerticalTabBarWidth,
+                static (o, v) => o.RightVerticalTabBarWidth = v);
+
+        public GridLength RightVerticalTabBarWidth
+        {
+            get => _rightVerticalTabBarWidth;
+            set
+            {
+                if (SetAndRaise(RightVerticalTabBarWidthProperty, ref _rightVerticalTabBarWidth, value) &&
+                    _isRightVerticalTabBarVisible &&
                     value.IsAbsolute &&
                     value.Value >= VerticalTabBarMin)
                 {
@@ -392,7 +447,8 @@ namespace SourceGit.Views
 
         private void OnPreferencesPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(ViewModels.Preferences.UseVerticalTabs))
+            if (e.PropertyName == nameof(ViewModels.Preferences.UseVerticalTabs) ||
+                e.PropertyName == nameof(ViewModels.Preferences.VerticalTabsOnRight))
                 UpdateVerticalTabBarLayout();
         }
 
@@ -412,26 +468,54 @@ namespace SourceGit.Views
             UpdateCaptionHeight();
             ShowVerticalTabsWindowTitle = pref.UseVerticalTabs && !UseSystemWindowFrame;
 
-            if (pref.UseVerticalTabs)
+            var showLeft = pref.UseVerticalTabs && !pref.VerticalTabsOnRight;
+            var showRight = pref.UseVerticalTabs && pref.VerticalTabsOnRight;
+            var clampedWidth = Math.Clamp(pref.Layout.VerticalTabBarWidth, VerticalTabBarMin, VerticalTabBarMax);
+
+            IsLeftVerticalTabBarVisible = showLeft;
+            IsRightVerticalTabBarVisible = showRight;
+
+            if (showLeft)
             {
                 if (HorizontalTabBarHost != null)
                     HorizontalTabBarHost.Content = null;
-                if (VerticalTabBarHost != null)
-                    VerticalTabBarHost.Content ??= new LauncherVerticalTabBar();
+                if (RightVerticalTabBarHost != null)
+                    RightVerticalTabBarHost.Content = null;
+                if (LeftVerticalTabBarHost != null)
+                    LeftVerticalTabBarHost.Content ??= new LauncherVerticalTabBar();
 
-                var clampedWidth = Math.Clamp(pref.Layout.VerticalTabBarWidth, VerticalTabBarMin, VerticalTabBarMax);
-                VerticalTabBarMinWidth = VerticalTabBarMin;
-                VerticalTabBarWidth = new GridLength(clampedWidth, GridUnitType.Pixel);
+                RightVerticalTabBarMinWidth = 0;
+                RightVerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
+                LeftVerticalTabBarMinWidth = VerticalTabBarMin;
+                LeftVerticalTabBarWidth = new GridLength(clampedWidth, GridUnitType.Pixel);
+            }
+            else if (showRight)
+            {
+                if (HorizontalTabBarHost != null)
+                    HorizontalTabBarHost.Content = null;
+                if (LeftVerticalTabBarHost != null)
+                    LeftVerticalTabBarHost.Content = null;
+                if (RightVerticalTabBarHost != null)
+                    RightVerticalTabBarHost.Content ??= new LauncherVerticalTabBar();
+
+                LeftVerticalTabBarMinWidth = 0;
+                LeftVerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
+                RightVerticalTabBarMinWidth = VerticalTabBarMin;
+                RightVerticalTabBarWidth = new GridLength(clampedWidth, GridUnitType.Pixel);
             }
             else
             {
-                if (VerticalTabBarHost != null)
-                    VerticalTabBarHost.Content = null;
+                if (LeftVerticalTabBarHost != null)
+                    LeftVerticalTabBarHost.Content = null;
+                if (RightVerticalTabBarHost != null)
+                    RightVerticalTabBarHost.Content = null;
                 if (HorizontalTabBarHost != null)
                     HorizontalTabBarHost.Content ??= new LauncherTabBar();
 
-                VerticalTabBarMinWidth = 0;
-                VerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
+                LeftVerticalTabBarMinWidth = 0;
+                LeftVerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
+                RightVerticalTabBarMinWidth = 0;
+                RightVerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
             }
         }
 
@@ -538,8 +622,12 @@ namespace SourceGit.Views
 
         private GridLength _captionHeight = new(32);
         private bool _showVerticalTabsWindowTitle = false;
-        private double _verticalTabBarMinWidth = 0;
-        private GridLength _verticalTabBarWidth = new(0, GridUnitType.Pixel);
+        private bool _isLeftVerticalTabBarVisible = false;
+        private bool _isRightVerticalTabBarVisible = false;
+        private double _leftVerticalTabBarMinWidth = 0;
+        private double _rightVerticalTabBarMinWidth = 0;
+        private GridLength _leftVerticalTabBarWidth = new(0, GridUnitType.Pixel);
+        private GridLength _rightVerticalTabBarWidth = new(0, GridUnitType.Pixel);
         private WindowState _lastWindowState = WindowState.Normal;
     }
 }
