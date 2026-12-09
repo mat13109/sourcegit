@@ -2,22 +2,15 @@
 
 set -euo pipefail
 
-# ICU versions to support (Debian has no virtual package, must list all)
-# Format: array of version numbers
-ICU_VERSIONS=( 78 77 76 74 72 71 70 69 68 67 66 65 63 )
-
 arch=
 appimage_arch=
-target=
 case "$RUNTIME" in
     linux-x64)
         arch=amd64
-        appimage_arch=x86_64
-        target=x86_64;;
+        appimage_arch=x86_64;;
     linux-arm64)
         arch=arm64
-        appimage_arch=arm_aarch64
-        target=aarch64;;
+        appimage_arch=arm_aarch64;;
     *)
         echo "Unknown runtime $RUNTIME"
         exit 1;;
@@ -47,34 +40,5 @@ ln -rsf SourceGit.AppDir/usr/share/applications/com.sourcegit_scm.SourceGit.desk
 cp resources/appimage/sourcegit.appdata.xml SourceGit.AppDir/usr/share/metainfo/com.sourcegit_scm.SourceGit.appdata.xml
 
 ARCH="$appimage_arch" ./appimagetool -v \
-    -u "gh-releases-zsync|sourcegit-org|sourcegit|latest|sourcegit-*.linux.$arch.AppImage.zsync" \
+    -u "gh-releases-zsync|mat13109|sourcegit|latest|sourcegit-*.linux.$arch.AppImage.zsync" \
     SourceGit.AppDir "sourcegit-$VERSION.linux.$arch.AppImage"
-
-mkdir -p resources/deb/opt/sourcegit resources/deb/usr/bin resources/deb/usr/share/{applications,icons}
-cp -f SourceGit/* resources/deb/opt/sourcegit
-ln -rsf resources/deb/opt/sourcegit/sourcegit resources/deb/usr/bin
-cp -r resources/_common/applications resources/deb/usr/share
-cp -r resources/_common/icons resources/deb/usr/share
-
-# Calculate installed size in KB
-installed_size=$(du -sk resources/deb | cut -f1)
-
-# Generate ICU dependencies string for Debian
-# Debian lacks libicu virtual package, must list all versions with OR operator
-icu_deps="libicu"
-for v in "${ICU_VERSIONS[@]}"; do
-    icu_deps+=" | libicu$v"
-done
-
-# Update the control file (replace placeholder, not whole Depends line)
-sed -i -e "s/^Version:.*/Version: $VERSION/" \
-    -e "s/^Architecture:.*/Architecture: $arch/" \
-    -e "s/^Installed-Size:.*/Installed-Size: $installed_size/" \
-    -e "s/@ICU_DEPS@/$icu_deps/" \
-    resources/deb/DEBIAN/control
-
-# Build deb package with gzip compression
-dpkg-deb -Zgzip --root-owner-group --build resources/deb "sourcegit_$VERSION-1_$arch.deb"
-
-rpmbuild -bb --target="$target" resources/rpm/SPECS/build.spec --define "_topdir $(pwd)/resources/rpm" --define "_version $VERSION"
-mv "resources/rpm/RPMS/$target/sourcegit-$VERSION-1.$target.rpm" ./
