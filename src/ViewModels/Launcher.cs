@@ -245,40 +245,58 @@ namespace SourceGit.ViewModels
             GC.Collect();
         }
 
-        public void CloseOtherTabs()
+        public void CloseOtherTabs(LauncherPage page = null)
         {
             if (Pages.Count == 1)
                 return;
 
+            var target = page ?? ActivePage;
+            if (target == null || !Pages.Contains(target))
+                return;
+
             _ignoreIndexChange = true;
 
-            var id = ActivePage.Node.Id;
+            var id = target.Node.Id;
             foreach (var one in Pages)
             {
                 if (one.Node.Id != id)
                     CloseRepositoryInTab(one);
             }
 
-            Pages = new AvaloniaList<LauncherPage> { ActivePage };
+            Pages = new AvaloniaList<LauncherPage> { target };
             OnPropertyChanged(nameof(Pages));
 
+            ActivePage = target;
             _activeWorkspace.ActiveIdx = 0;
             _ignoreIndexChange = false;
+            PostActivePageChanged();
             GC.Collect();
         }
 
-        public void CloseRightTabs()
+        public void CloseRightTabs(LauncherPage page = null)
         {
+            var target = page ?? ActivePage;
+            if (target == null)
+                return;
+
+            var endIdx = Pages.IndexOf(target);
+            if (endIdx < 0 || endIdx >= Pages.Count - 1)
+                return;
+
             _ignoreIndexChange = true;
 
-            var endIdx = Pages.IndexOf(ActivePage);
+            var activeIdx = Pages.IndexOf(ActivePage);
+            if (activeIdx > endIdx)
+                ActivePage = target;
+
             for (var i = Pages.Count - 1; i > endIdx; i--)
             {
                 CloseRepositoryInTab(Pages[i]);
-                Pages.Remove(Pages[i]);
+                Pages.RemoveAt(i);
             }
 
             _ignoreIndexChange = false;
+            PostActivePageChanged();
             GC.Collect();
         }
 

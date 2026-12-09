@@ -10,37 +10,37 @@
              x:Class="SourceGit.Views.LauncherVerticalTabBar"
              x:DataType="vm:Launcher">
   <Grid RowDefinitions="*,Auto" Background="{DynamicResource Brush.TitleBar}">
-    <ScrollViewer Grid.Row="0"
-                  HorizontalScrollBarVisibility="Disabled"
-                  VerticalScrollBarVisibility="Auto">
-      <ListBox x:Name="LauncherTabsList"
-               Background="Transparent"
-               Padding="4"
-               ItemsSource="{Binding Pages}"
-               SelectionMode="AlwaysSelected"
-               SelectedItem="{Binding ActivePage, Mode=TwoWay}"
-               SelectionChanged="OnTabsSelectionChanged">
-        <ListBox.Styles>
-          <Style Selector="ListBoxItem">
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Margin" Value="0,1"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="4"/>
-          </Style>
-          <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Opacity" Value=".75"/>
-          </Style>
-          <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#18888888"/>
-            <Setter Property="Opacity" Value=".9"/>
-          </Style>
-          <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Brush.AccentHovered}"/>
-            <Setter Property="Opacity" Value="1"/>
-          </Style>
-        </ListBox.Styles>
+    <ListBox Grid.Row="0"
+             x:Name="LauncherTabsList"
+             Background="Transparent"
+             Padding="4"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             ScrollViewer.VerticalScrollBarVisibility="Auto"
+             ItemsSource="{Binding Pages}"
+             SelectionMode="AlwaysSelected"
+             SelectedItem="{Binding ActivePage, Mode=TwoWay}"
+             SelectionChanged="OnTabsSelectionChanged">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="Height" Value="32"/>
+          <Setter Property="Margin" Value="0,1"/>
+          <Setter Property="Padding" Value="0"/>
+          <Setter Property="BorderThickness" Value="0"/>
+          <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="Transparent"/>
+          <Setter Property="Opacity" Value=".75"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource Brush.FlatButton.BackgroundHovered}"/>
+          <Setter Property="Opacity" Value=".9"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource Brush.AccentHovered}"/>
+          <Setter Property="Opacity" Value="1"/>
+        </Style>
+      </ListBox.Styles>
 
         <ListBox.ItemsPanel>
           <ItemsPanelTemplate>
@@ -132,9 +132,8 @@
               </Grid>
             </Border>
           </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-    </ScrollViewer>
+      </ListBox.ItemTemplate>
+    </ListBox>
 
     <Border Grid.Row="1"
             BorderThickness="0,1,0,0"
@@ -143,9 +142,16 @@
       <Button Classes="icon_button"
               Height="30"
               Padding="8,0"
+              CornerRadius="4"
               HorizontalAlignment="Stretch"
-              HorizontalContentAlignment="Left"
+              HorizontalContentAlignment="Stretch"
               Command="{Binding AddNewTab}">
+        <Button.Styles>
+          <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Brush.FlatButton.BackgroundHovered}"/>
+          </Style>
+        </Button.Styles>
+
         <ToolTip.Tip>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock Text="{DynamicResource Text.PageTabBar.New}" VerticalAlignment="Center"/>
@@ -157,13 +163,15 @@
           </StackPanel>
         </ToolTip.Tip>
 
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Path Width="12" Height="12" Data="{StaticResource Icons.Plus}"/>
-          <TextBlock Margin="8,0,0,0"
+        <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+          <Path Grid.Column="0" Width="12" Height="12" Data="{StaticResource Icons.Plus}"/>
+          <TextBlock Grid.Column="1"
+                     Margin="8,0,0,0"
                      Text="{DynamicResource Text.PageTabBar.New}"
+                     TextTrimming="CharacterEllipsis"
                      FontSize="{Binding Source={x:Static vm:Preferences.Instance}, Path=DefaultFontSize, Converter={x:Static c:DoubleConverters.Decrease}}"
                      VerticalAlignment="Center"/>
-        </StackPanel>
+        </Grid>
       </Button>
     </Border>
   </Grid>

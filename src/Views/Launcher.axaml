@@ -129,11 +129,12 @@
       </Button>
 
       <!-- Pages Tabs -->
-      <v:LauncherTabBar Grid.Column="3"
-                        Height="30"
-                        Margin="0,0,16,0"
-                        VerticalAlignment="Bottom"
-                        IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!UseVerticalTabs}"/>
+      <ContentControl x:Name="HorizontalTabBarHost"
+                      Grid.Column="3"
+                      Height="30"
+                      Margin="0,0,16,0"
+                      VerticalAlignment="Bottom"
+                      IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!UseVerticalTabs}"/>
 
       <!-- Window Title (Vertical Tabs Mode) -->
       <TextBlock Grid.Column="3"
@@ -144,7 +145,7 @@
                  Text="{Binding #ThisControl.Title}"
                  TextTrimming="CharacterEllipsis"
                  IsHitTestVisible="False"
-                 IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
+                 IsVisible="{Binding #ThisControl.ShowVerticalTabsWindowTitle}"/>
 
       <!-- Update Available Button -->
       <Button Grid.Column="4"
@@ -174,8 +175,9 @@
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <v:LauncherVerticalTabBar Grid.Column="0"
-                                IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
+      <ContentControl x:Name="VerticalTabBarHost"
+                      Grid.Column="0"
+                      IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseVerticalTabs}"/>
 
       <GridSplitter Grid.Column="1"
                     Width="3" MinWidth="3" MaxWidth="3"

@@ -59,12 +59,20 @@ namespace SourceGit.Views
                     return;
 
                 _startDragTab = true;
+                e.Handled = true;
 
-                var data = new DataTransfer();
-                data.Add(DataTransferItem.Create(_dndMainTabFormat, page.Node.Id));
-                await DragDrop.DoDragDropAsync(_pressedTabEvent, data, DragDropEffects.Move);
+                try
+                {
+                    var data = new DataTransfer();
+                    data.Add(DataTransferItem.Create(_dndMainTabFormat, page.Node.Id));
+                    await DragDrop.DoDragDropAsync(_pressedTabEvent, data, DragDropEffects.Move);
+                }
+                finally
+                {
+                    _pressedTabEvent = null;
+                    _startDragTab = false;
+                }
             }
-            e.Handled = true;
         }
 
         private void DropTab(object sender, DragEventArgs e)
@@ -200,23 +208,27 @@ namespace SourceGit.Views
                 };
                 menu.Items.Add(close);
 
+                var pageIdx = vm.Pages.IndexOf(page);
+
                 var closeOthers = new MenuItem();
                 closeOthers.Header = App.Text("PageTabBar.Tab.CloseOther");
+                closeOthers.IsEnabled = vm.Pages.Count > 1;
                 closeOthers.Click += (_, ev) =>
                 {
-                    vm.CloseOtherTabs();
+                    vm.CloseOtherTabs(page);
                     ev.Handled = true;
                 };
                 menu.Items.Add(closeOthers);
 
-                var closeRight = new MenuItem();
-                closeRight.Header = App.Text("PageTabBar.Tab.CloseRight");
-                closeRight.Click += (_, ev) =>
+                var closeBelow = new MenuItem();
+                closeBelow.Header = App.Text("PageTabBar.Tab.CloseBelow");
+                closeBelow.IsEnabled = pageIdx >= 0 && pageIdx < vm.Pages.Count - 1;
+                closeBelow.Click += (_, ev) =>
                 {
-                    vm.CloseRightTabs();
+                    vm.CloseRightTabs(page);
                     ev.Handled = true;
                 };
-                menu.Items.Add(closeRight);
+                menu.Items.Add(closeBelow);
                 menu.Open(border);
             }
 

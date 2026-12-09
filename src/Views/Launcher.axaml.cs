@@ -34,6 +34,17 @@ namespace SourceGit.Views
             set => SetAndRaise(VerticalTabBarMinWidthProperty, ref _verticalTabBarMinWidth, value);
         }
 
+        public static readonly DirectProperty<Launcher, bool> ShowVerticalTabsWindowTitleProperty =
+            AvaloniaProperty.RegisterDirect<Launcher, bool>(
+                nameof(ShowVerticalTabsWindowTitle),
+                static o => o.ShowVerticalTabsWindowTitle);
+
+        public bool ShowVerticalTabsWindowTitle
+        {
+            get => _showVerticalTabsWindowTitle;
+            set => SetAndRaise(ShowVerticalTabsWindowTitleProperty, ref _showVerticalTabsWindowTitle, value);
+        }
+
         public static readonly DirectProperty<Launcher, GridLength> VerticalTabBarWidthProperty =
             AvaloniaProperty.RegisterDirect<Launcher, GridLength>(
                 nameof(VerticalTabBarWidth),
@@ -48,9 +59,9 @@ namespace SourceGit.Views
                 if (SetAndRaise(VerticalTabBarWidthProperty, ref _verticalTabBarWidth, value) &&
                     ViewModels.Preferences.Instance.UseVerticalTabs &&
                     value.IsAbsolute &&
-                    value.Value >= 150)
+                    value.Value >= VerticalTabBarMin)
                 {
-                    ViewModels.Preferences.Instance.Layout.VerticalTabBarWidth = value.Value;
+                    ViewModels.Preferences.Instance.Layout.VerticalTabBarWidth = Math.Clamp(value.Value, VerticalTabBarMin, VerticalTabBarMax);
                 }
             }
         }
@@ -68,15 +79,8 @@ namespace SourceGit.Views
 
         public Launcher()
         {
-            if (OperatingSystem.IsMacOS())
-                CaptionHeight = new GridLength(34);
-            else if (UseSystemWindowFrame)
-                CaptionHeight = new GridLength(30);
-            else
-                CaptionHeight = new GridLength(38);
-
-            UpdateVerticalTabBarLayout();
             InitializeComponent();
+            UpdateVerticalTabBarLayout();
             PositionChanged += OnPositionChanged;
             ViewModels.Preferences.Instance.PropertyChanged += OnPreferencesPropertyChanged;
 
@@ -130,8 +134,7 @@ namespace SourceGit.Views
                 var state = (WindowState)change.NewValue!;
                 _lastWindowState = (WindowState)change.OldValue!;
 
-                if (!OperatingSystem.IsMacOS() && !UseSystemWindowFrame)
-                    CaptionHeight = new GridLength(state == WindowState.Maximized ? 30 : 38);
+                UpdateCaptionHeight();
 
                 ViewModels.Preferences.Instance.Layout.LauncherWindowState = state;
             }
@@ -393,16 +396,40 @@ namespace SourceGit.Views
                 UpdateVerticalTabBarLayout();
         }
 
+        private void UpdateCaptionHeight()
+        {
+            if (OperatingSystem.IsMacOS())
+                CaptionHeight = new GridLength(34);
+            else if (UseSystemWindowFrame || ViewModels.Preferences.Instance.UseVerticalTabs || WindowState == WindowState.Maximized)
+                CaptionHeight = new GridLength(30);
+            else
+                CaptionHeight = new GridLength(38);
+        }
+
         private void UpdateVerticalTabBarLayout()
         {
             var pref = ViewModels.Preferences.Instance;
+            UpdateCaptionHeight();
+            ShowVerticalTabsWindowTitle = pref.UseVerticalTabs && !UseSystemWindowFrame;
+
             if (pref.UseVerticalTabs)
             {
-                VerticalTabBarMinWidth = 150;
-                VerticalTabBarWidth = new GridLength(pref.Layout.VerticalTabBarWidth, GridUnitType.Pixel);
+                if (HorizontalTabBarHost != null)
+                    HorizontalTabBarHost.Content = null;
+                if (VerticalTabBarHost != null)
+                    VerticalTabBarHost.Content ??= new LauncherVerticalTabBar();
+
+                var clampedWidth = Math.Clamp(pref.Layout.VerticalTabBarWidth, VerticalTabBarMin, VerticalTabBarMax);
+                VerticalTabBarMinWidth = VerticalTabBarMin;
+                VerticalTabBarWidth = new GridLength(clampedWidth, GridUnitType.Pixel);
             }
             else
             {
+                if (VerticalTabBarHost != null)
+                    VerticalTabBarHost.Content = null;
+                if (HorizontalTabBarHost != null)
+                    HorizontalTabBarHost.Content ??= new LauncherTabBar();
+
                 VerticalTabBarMinWidth = 0;
                 VerticalTabBarWidth = new GridLength(0, GridUnitType.Pixel);
             }
@@ -506,7 +533,11 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private const double VerticalTabBarMin = 150;
+        private const double VerticalTabBarMax = 400;
+
         private GridLength _captionHeight = new(32);
+        private bool _showVerticalTabsWindowTitle = false;
         private double _verticalTabBarMinWidth = 0;
         private GridLength _verticalTabBarWidth = new(0, GridUnitType.Pixel);
         private WindowState _lastWindowState = WindowState.Normal;
