@@ -245,13 +245,9 @@ namespace SourceGit.ViewModels
             GC.Collect();
         }
 
-        public void CloseOtherTabs(LauncherPage page = null)
+        public void CloseOtherTabs(LauncherPage target)
         {
-            if (Pages.Count == 1)
-                return;
-
-            var target = page ?? ActivePage;
-            if (target == null || !Pages.Contains(target))
+            if (Pages.Count == 1 || !Pages.Contains(target))
                 return;
 
             _ignoreIndexChange = true;
@@ -273,12 +269,8 @@ namespace SourceGit.ViewModels
             GC.Collect();
         }
 
-        public void CloseRightTabs(LauncherPage page = null)
+        public void CloseFollowingTabs(LauncherPage target)
         {
-            var target = page ?? ActivePage;
-            if (target == null)
-                return;
-
             var endIdx = Pages.IndexOf(target);
             if (endIdx < 0 || endIdx >= Pages.Count - 1)
                 return;

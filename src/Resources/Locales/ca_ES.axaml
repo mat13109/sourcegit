@@ -648,6 +648,7 @@
   <x:String x:Key="Text.Optional" xml:space="preserve">Opcional.</x:String>
   <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Crea una pestanya nova</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.Close" xml:space="preserve">Tanca la pestanya</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.CloseBelow" xml:space="preserve">Tanca les pestanyes de sota</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseOther" xml:space="preserve">Tanca les altres pestanyes</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseRight" xml:space="preserve">Tanca les pestanyes de la dreta</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CopyPath" xml:space="preserve">Copia la ruta del repositori</x:String>
@@ -688,6 +689,8 @@
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">Utilitza barres de desplaçament d'ocultació automàtica</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">Utilitza una amplada de pestanya fixa a la barra de títol</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">Utilitza el marc de finestra natiu</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.UseVerticalTabs" xml:space="preserve">Utilitza pestanyes verticals</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.VerticalTabsOnRight" xml:space="preserve">Mostra les pestanyes verticals a la dreta</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">EINA DE DIFERÈNCIES/FUSIÓ</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge.DiffArgs" xml:space="preserve">Arguments de diferències</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge.DiffArgs.Tip" xml:space="preserve">Variables disponibles: $LOCAL, $REMOTE</x:String>

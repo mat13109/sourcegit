@@ -137,15 +137,15 @@
                       IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!UseVerticalTabs}"/>
 
       <!-- Window Title (Vertical Tabs Mode) -->
-      <TextBlock Grid.Column="3"
+      <TextBlock x:Name="VerticalTabsWindowTitle"
+                 Grid.Column="3"
                  Margin="8,0,16,0"
                  VerticalAlignment="Center"
                  FontWeight="Bold"
                  Foreground="{DynamicResource Brush.FG1}"
                  Text="{Binding #ThisControl.Title}"
                  TextTrimming="CharacterEllipsis"
-                 IsHitTestVisible="False"
-                 IsVisible="{Binding #ThisControl.ShowVerticalTabsWindowTitle}"/>
+                 IsHitTestVisible="False"/>
 
       <!-- Update Available Button -->
       <Button Grid.Column="4"
@@ -166,52 +166,26 @@
     </Grid>
 
     <!-- Page -->
-    <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="{Binding #ThisControl.LeftVerticalTabBarWidth, Mode=TwoWay}"
-                          MinWidth="{Binding #ThisControl.LeftVerticalTabBarMinWidth}"
-                          MaxWidth="400"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="{Binding #ThisControl.RightVerticalTabBarWidth, Mode=TwoWay}"
-                          MinWidth="{Binding #ThisControl.RightVerticalTabBarMinWidth}"
-                          MaxWidth="400"/>
-      </Grid.ColumnDefinitions>
+    <Grid x:Name="PageGrid" Grid.Row="1" ColumnDefinitions="0,Auto,*">
+      <ContentControl x:Name="VerticalTabBarHost"
+                      SizeChanged="OnVerticalTabBarSizeChanged"/>
 
-      <ContentControl x:Name="LeftVerticalTabBarHost"
-                      Grid.Column="0"
-                      IsVisible="{Binding #ThisControl.IsLeftVerticalTabBarVisible}"/>
-
-      <GridSplitter Grid.Column="1"
+      <GridSplitter x:Name="TabBarSplitter"
+                    Grid.Column="1"
                     Width="3" MinWidth="3" MaxWidth="3"
                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                     Background="{DynamicResource Brush.TitleBar}"
-                    BorderThickness="0,0,1,0"
                     BorderBrush="{DynamicResource Brush.Border0}"
                     Focusable="False"
-                    IsVisible="{Binding #ThisControl.IsLeftVerticalTabBarVisible}"/>
+                    IsVisible="{Binding #VerticalTabBarHost.IsVisible}"/>
 
-      <ContentControl Grid.Column="2" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
+      <ContentControl x:Name="PageHost" Grid.Column="2" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="vm:LauncherPage">
             <v:LauncherPage/>
           </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>
-
-      <GridSplitter Grid.Column="3"
-                    Width="3" MinWidth="3" MaxWidth="3"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="{DynamicResource Brush.TitleBar}"
-                    BorderThickness="1,0,0,0"
-                    BorderBrush="{DynamicResource Brush.Border0}"
-                    Focusable="False"
-                    IsVisible="{Binding #ThisControl.IsRightVerticalTabBarVisible}"/>
-
-      <ContentControl x:Name="RightVerticalTabBarHost"
-                      Grid.Column="4"
-                      IsVisible="{Binding #ThisControl.IsRightVerticalTabBarVisible}"/>
     </Grid>
 
     <!-- Command Palette -->
